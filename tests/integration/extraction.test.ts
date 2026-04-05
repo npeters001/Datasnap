@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import fs from 'fs'
 import path from 'path'
-import { parseCsvFromBuffer } from '@/lib/files/parse-csv'
+import { parseCsvFromText } from '@/lib/files/parse-csv'
 import { ExtractionResultSchema } from '@/lib/claude/schemas'
 import { MOCK_EXPENSE_EXTRACTION, MOCK_VENDOR_EXTRACTION } from '../fixtures/mock-claude-response'
 import { generateCsv } from '@/lib/utils/csv-export'
@@ -50,8 +50,8 @@ describe('Full extraction pipeline (mocked Claude)', () => {
 
     // Step 1: Parse source file
     const sourcePath = path.join(__dirname, '../fixtures/source-expense-report.csv')
-    const sourceBuffer = fs.readFileSync(sourcePath)
-    const parsedSource = parseCsvFromBuffer(sourceBuffer, 'expense-report.csv')
+    const sourceText = fs.readFileSync(sourcePath, 'utf-8')
+    const parsedSource = parseCsvFromText(sourceText, 'expense-report.csv')
 
     // Step 2: Read example file
     const examplePath = path.join(__dirname, '../fixtures/example-quickbooks-expense.csv')
@@ -90,8 +90,8 @@ describe('Full extraction pipeline (mocked Claude)', () => {
     mockCreate.mockResolvedValue(makeMockResponse(MOCK_VENDOR_EXTRACTION))
 
     const sourcePath = path.join(__dirname, '../fixtures/source-messy-vendors.csv')
-    const sourceBuffer = fs.readFileSync(sourcePath)
-    const parsedSource = parseCsvFromBuffer(sourceBuffer, 'vendors.csv')
+    const sourceText = fs.readFileSync(sourcePath, 'utf-8')
+    const parsedSource = parseCsvFromText(sourceText, 'vendors.csv')
 
     const examplePath = path.join(__dirname, '../fixtures/example-clean-vendors.csv')
     const exampleCsv = fs.readFileSync(examplePath, 'utf-8')
@@ -129,7 +129,7 @@ describe('Full extraction pipeline (mocked Claude)', () => {
   it('verifies Claude was called with correct structure', async () => {
     mockCreate.mockResolvedValue(makeMockResponse(MOCK_EXPENSE_EXTRACTION))
 
-    const parsedSource = parseCsvFromBuffer(Buffer.from('a,b\n1,2'), 'test.csv')
+    const parsedSource = parseCsvFromText('a,b\n1,2', 'test.csv')
     await extractData(parsedSource, 'Header1,Header2\nval1,val2')
 
     // Verify the Claude API was called

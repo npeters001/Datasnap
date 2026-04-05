@@ -28,9 +28,11 @@ yarn-error.log*
 # local env files
 .env*.local
 
-# prisma
-prisma/dev.db
-prisma/dev.db-journal
+# cloudflare
+.worker-next/
+.open-next/
+.wrangler/
+.dev.vars
 
 # vercel
 .vercel

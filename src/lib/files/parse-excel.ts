@@ -1,8 +1,11 @@
 import * as XLSX from 'xlsx'
 import type { ParsedFile } from '@/types/conversion'
 
-export function parseExcelFromBuffer(buffer: Buffer, filename: string): ParsedFile {
-  const workbook = XLSX.read(buffer, { type: 'buffer' })
+export function parseExcelFromArrayBuffer(
+  buffer: ArrayBuffer,
+  filename: string
+): ParsedFile {
+  const workbook = XLSX.read(new Uint8Array(buffer), { type: 'array' })
   const firstSheet = workbook.SheetNames[0]
   if (!firstSheet) throw new Error('Excel file has no sheets')
 

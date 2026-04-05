@@ -4,6 +4,7 @@ import { useEffect, useCallback, useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useConvertStore } from '@/store/convert-store'
+import type { ExtractionResult } from '@/types/conversion'
 import { ProcessingScreen } from '@/components/processing/processing-screen'
 import { ConfirmationTable } from '@/components/confirm/confirmation-table'
 import { SourcePanel } from '@/components/confirm/source-panel'
@@ -53,7 +54,8 @@ export default function ConvertPage() {
         const res = await fetch('/api/convert', { method: 'POST', body: formData })
         if (!res.ok) throw new Error('Upload failed')
 
-        const { jobId: id } = await res.json()
+        const data = await res.json() as { jobId: string }
+        const id = data.jobId
         startProcessing(id)
       } catch {
         setError('Failed to start conversion. Please try again.')
@@ -73,7 +75,7 @@ export default function ConvertPage() {
         const res = await fetch(`/api/convert/${jobId}`)
         if (!res.ok) return
 
-        const data = await res.json()
+        const data = await res.json() as { status: string; data?: ExtractionResult; error?: string }
 
         if (data.status === 'complete' && data.data) {
           setApiComplete(true)

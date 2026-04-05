@@ -1,0 +1,20 @@
+name = "datasnap"
+compatibility_date = "2024-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Pages project
+pages_build_output_dir = ".worker-next"
+
+[vars]
+NEXT_PUBLIC_APP_URL = "https://datasnap.pages.dev"
+
+# KV namespace for ephemeral job state
+[[kv_namespaces]]
+binding = "JOBS_KV"
+id = "placeholder_jobs_kv_id"
+
+# D1 database for persistent data (users, formats, conversions)
+[[d1_databases]]
+binding = "DB"
+database_name = "datasnap-db"
+database_id = "placeholder_d1_id"

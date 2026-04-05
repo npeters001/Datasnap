@@ -1,16 +1,16 @@
 import { describe, it, expect } from 'vitest'
 import * as XLSX from 'xlsx'
-import { parseExcelFromBuffer } from '@/lib/files/parse-excel'
+import { parseExcelFromArrayBuffer } from '@/lib/files/parse-excel'
 
-function createTestExcel(data: string[][]): Buffer {
+function createTestExcel(data: string[][]): ArrayBuffer {
   const workbook = XLSX.utils.book_new()
   const worksheet = XLSX.utils.aoa_to_sheet(data)
   XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1')
-  const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' })
-  return Buffer.from(buffer)
+  const buffer = XLSX.write(workbook, { type: 'array', bookType: 'xlsx' })
+  return buffer as ArrayBuffer
 }
 
-describe('parseExcelFromBuffer', () => {
+describe('parseExcelFromArrayBuffer', () => {
   it('parses a simple Excel file to CSV', () => {
     const data = [
       ['Name', 'Age', 'City'],
@@ -18,7 +18,7 @@ describe('parseExcelFromBuffer', () => {
       ['Bob', '25', 'Seattle'],
     ]
     const buffer = createTestExcel(data)
-    const result = parseExcelFromBuffer(buffer, 'test.xlsx')
+    const result = parseExcelFromArrayBuffer(buffer, 'test.xlsx')
 
     expect(result.type).toBe('excel')
     expect(result.filename).toBe('test.xlsx')
@@ -34,7 +34,7 @@ describe('parseExcelFromBuffer', () => {
       ['Müller & Sons', '€2,300.50'],
     ]
     const buffer = createTestExcel(data)
-    const result = parseExcelFromBuffer(buffer, 'special.xlsx')
+    const result = parseExcelFromArrayBuffer(buffer, 'special.xlsx')
 
     expect(result.content).toContain("O'Brien Corp")
     expect(result.content).toContain('Müller & Sons')
@@ -47,10 +47,9 @@ describe('parseExcelFromBuffer', () => {
       ['', '5', ''],
     ]
     const buffer = createTestExcel(data)
-    const result = parseExcelFromBuffer(buffer, 'sparse.xlsx')
+    const result = parseExcelFromArrayBuffer(buffer, 'sparse.xlsx')
 
     expect(result.type).toBe('excel')
-    // CSV should have the right structure even with empties
     const lines = result.content.trim().split('\n')
     expect(lines).toHaveLength(3)
   })
@@ -58,21 +57,18 @@ describe('parseExcelFromBuffer', () => {
   it('handles headers-only Excel (example file with no data rows)', () => {
     const data = [['Date', 'Payee', 'Category', 'Amount']]
     const buffer = createTestExcel(data)
-    const result = parseExcelFromBuffer(buffer, 'headers-only.xlsx')
+    const result = parseExcelFromArrayBuffer(buffer, 'headers-only.xlsx')
 
     expect(result.content).toContain('Date,Payee,Category,Amount')
   })
 
-  it('throws on empty workbook', () => {
-    // XLSX.write itself throws on empty workbook, so we test with a workbook
-    // that has a sheet but no data
+  it('handles empty sheet without throwing', () => {
     const workbook = XLSX.utils.book_new()
     const emptySheet = XLSX.utils.aoa_to_sheet([])
     XLSX.utils.book_append_sheet(workbook, emptySheet, 'Empty')
-    const buffer = Buffer.from(XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' }))
+    const buffer = XLSX.write(workbook, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer
 
-    // Should parse without throwing (empty sheet is still a valid sheet)
-    const result = parseExcelFromBuffer(buffer, 'empty.xlsx')
+    const result = parseExcelFromArrayBuffer(buffer, 'empty.xlsx')
     expect(result.type).toBe('excel')
   })
 })

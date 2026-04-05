@@ -23,7 +23,7 @@ import fs from 'fs'
 import path from 'path'
 import dotenv from 'dotenv'
 import Papa from 'papaparse'
-import { parseCsvFromBuffer } from '@/lib/files/parse-csv'
+import { parseCsvFromText } from '@/lib/files/parse-csv'
 import { extractData } from '@/lib/claude/extract'
 import { ExtractionResultSchema } from '@/lib/claude/schemas'
 import { generateCsv } from '@/lib/utils/csv-export'
@@ -38,8 +38,8 @@ describe.skipIf(!shouldRun)('Golden tests — live Claude extraction', () => {
   it('expense report CSV -> QuickBooks format', async () => {
     // Source: a messy expense report with varying formats
     const sourcePath = path.join(__dirname, '../fixtures/source-expense-report.csv')
-    const sourceBuffer = fs.readFileSync(sourcePath)
-    const parsedSource = parseCsvFromBuffer(sourceBuffer, 'expense-report.csv')
+    const sourceText = fs.readFileSync(sourcePath, 'utf-8')
+    const parsedSource = parseCsvFromText(sourceText, 'expense-report.csv')
 
     // Example: what the output should look like
     const examplePath = path.join(__dirname, '../fixtures/example-quickbooks-expense.csv')
@@ -103,8 +103,8 @@ describe.skipIf(!shouldRun)('Golden tests — live Claude extraction', () => {
 
   it('messy vendor list -> clean vendor format', async () => {
     const sourcePath = path.join(__dirname, '../fixtures/source-messy-vendors.csv')
-    const sourceBuffer = fs.readFileSync(sourcePath)
-    const parsedSource = parseCsvFromBuffer(sourceBuffer, 'vendors.csv')
+    const sourceText = fs.readFileSync(sourcePath, 'utf-8')
+    const parsedSource = parseCsvFromText(sourceText, 'vendors.csv')
 
     const examplePath = path.join(__dirname, '../fixtures/example-clean-vendors.csv')
     const exampleCsv = fs.readFileSync(examplePath, 'utf-8')
@@ -149,8 +149,8 @@ describe.skipIf(!shouldRun)('Golden tests — live Claude extraction', () => {
 
   it('timesheet with metadata -> payroll format', async () => {
     const sourcePath = path.join(__dirname, '../fixtures/source-timesheet.csv')
-    const sourceBuffer = fs.readFileSync(sourcePath)
-    const parsedSource = parseCsvFromBuffer(sourceBuffer, 'timesheet.csv')
+    const sourceText = fs.readFileSync(sourcePath, 'utf-8')
+    const parsedSource = parseCsvFromText(sourceText, 'timesheet.csv')
 
     const examplePath = path.join(__dirname, '../fixtures/example-payroll-timesheet.csv')
     const exampleCsv = fs.readFileSync(examplePath, 'utf-8')
