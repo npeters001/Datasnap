@@ -1,0 +1,11 @@
+Emp #,Employee Name,Dept,Date of Expense,Description,Amt,Receipt?
+1001,John Smith,Finance,3/14/2024,Client lunch at Olive Garden,$87.50,Y
+1001,John Smith,Finance,3/15/2024,Uber to airport,$42.00,Y
+1002,Sarah Johnson,Marketing,3/14/2024,Facebook ad spend - Q1 campaign,$1250.00,N
+1002,Sarah Johnson,Marketing,3/16/2024,Conference registration - MarketingConf,$599.99,Y
+1003,Mike Chen,Engineering,3/14/2024,AWS hosting overage,$340.00,N
+1003,Mike Chen,Engineering,3/15/2024,Team dinner - sprint retro,$156.75,Y
+1004,Lisa Rodriguez,HR,3/17/2024,Background check service - new hires,$225.00,Y
+1004,Lisa Rodriguez,HR,3/18/2024,Office supplies - onboarding kits,$89.99,Y
+1005,Tom Williams,Sales,3/14/2024,Client gift basket,$65.00,Y
+1005,Tom Williams,Sales,3/15/2024,Mileage reimbursement - 127 miles,$83.82,N
