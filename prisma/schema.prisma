@@ -1,0 +1,46 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id                   String       @id @default(cuid())
+  email                String       @unique
+  tier                 String       @default("free")
+  conversionCount      Int          @default(0)
+  stripeCustomerId     String?
+  stripeSubscriptionId String?
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+  conversions          Conversion[]
+  formats              Format[]
+}
+
+model Conversion {
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id])
+  sourceFilename    String
+  sourceType        String
+  outputRows        Int
+  outputColumns     Int
+  confidenceSummary String
+  processingTimeMs  Int
+  createdAt         DateTime @default(now())
+}
+
+model Format {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  name        String
+  columns     String
+  exampleData String?
+  usageCount  Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
